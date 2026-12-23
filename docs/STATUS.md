@@ -25,6 +25,21 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
   - push 到 `master`：构建 `:TMessagesProj_App:assembleAfatRelease`，上传 `IrisGram-Android` artifact
   - 推 `v*` tag：把签名 APK 挂到 GitHub Release（`IrisGram-<版本>-Android.apk`）
 
+## IrisGram 功能（移植自 AyuGram Desktop）
+
+- 幽灵模式（Ghost mode）：设置页 `IrisGram` 分组，状态存于 `SharedPreferences("iris_settings")`
+  （`org.telegram.messenger.iris.IrisSettings`）
+  - Ghost mode 总开关：一次把下面四项改成「不发」并打开 Send offline after online（对应桌面端
+    `setGhostModeEnabled`）
+  - Send read receipts：关闭后不发消息已读回执（`markDialogAsRead` → `completeReadTask`、
+    `markMessageContentAsRead`、`markMentionMessageAsRead`、`markMessageAsRead2`、`markMentionsAsRead`
+    都不发 RPC，本地已读状态照常更新）
+  - Send story read receipts：关闭后 `StoriesController.markStoryAsRead` 不发 `stories.readStories`
+  - Send online status：关闭后 `MessagesController.updateTimerProc` 不发上线包
+  - Send upload progress and typing：关闭后 `MessagesController.sendTyping` 直接返回，不发
+    typing / 上传进度
+  - Send offline after online：上线包成功后立刻补发一个离线包
+
 ## 同步上游
 
 ```bash

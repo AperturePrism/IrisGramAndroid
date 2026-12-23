@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="IrisGhostMode">Ghost mode</string>
+    <string name="IrisGhostModeInfo">Don\'t send read receipts, online status, typing or upload progress</string>
+    <string name="IrisSendReadMessages">Send read receipts</string>
+    <string name="IrisSendReadStories">Send story read receipts</string>
+    <string name="IrisSendOnlinePackets">Send online status</string>
+    <string name="IrisSendUploadProgress">Send upload progress and typing</string>
+    <string name="IrisSendOfflinePacketAfterOnline">Send offline after online</string>
+    <string name="IrisEnabled">On</string>
+    <string name="IrisDisabled">Off</string>
+</resources>

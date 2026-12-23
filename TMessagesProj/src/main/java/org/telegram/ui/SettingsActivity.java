@@ -81,6 +81,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SharedPrefsHelper;
+import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Wallet.GramWallet;
@@ -834,6 +835,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         if (items.get(items.size() - 1).viewType != UniversalAdapter.VIEW_TYPE_SHADOW)
             items.add(UItem.asShadow(null));
 
+        final Context irisContext = getContext();
+        final String irisOn = irisContext.getString(R.string.IrisEnabled);
+        final String irisOff = irisContext.getString(R.string.IrisDisabled);
+        items.add(UItem.asHeader("IrisGram"));
+        items.add(SettingCell.Factory.of(30, 0xFF7B61FF, 0xFF5B4BE0, 0, irisContext.getString(R.string.IrisGhostMode), irisContext.getString(R.string.IrisGhostModeInfo), IrisSettings.isGhostModeActive() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(31, 0, 0, 0, irisContext.getString(R.string.IrisSendReadMessages), null, IrisSettings.sendReadMessages() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(32, 0, 0, 0, irisContext.getString(R.string.IrisSendReadStories), null, IrisSettings.sendReadStories() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(33, 0, 0, 0, irisContext.getString(R.string.IrisSendOnlinePackets), null, IrisSettings.sendOnlinePackets() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(34, 0, 0, 0, irisContext.getString(R.string.IrisSendUploadProgress), null, IrisSettings.sendUploadProgress() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(35, 0, 0, 0, irisContext.getString(R.string.IrisSendOfflinePacketAfterOnline), null, IrisSettings.sendOfflinePacketAfterOnline() ? irisOn : irisOff));
+        items.add(UItem.asShadow(null));
+
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
         items.add(SettingCell.Factory.of(17, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_ask, getString(R.string.AskAQuestion)));
         items.add(SettingCell.Factory.of(18, IconBackgroundColors.BLUE_LIGHT.top, IconBackgroundColors.BLUE_LIGHT.bottom, R.drawable.settings_faq, getString(R.string.TelegramFAQ)));
@@ -981,6 +994,30 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 }
                 break;
             }
+            case 30:
+                IrisSettings.setGhostModeEnabled(!IrisSettings.isGhostModeActive());
+                listView.adapter.update(true);
+                break;
+            case 31:
+                IrisSettings.setSendReadMessages(!IrisSettings.sendReadMessages());
+                listView.adapter.update(true);
+                break;
+            case 32:
+                IrisSettings.setSendReadStories(!IrisSettings.sendReadStories());
+                listView.adapter.update(true);
+                break;
+            case 33:
+                IrisSettings.setSendOnlinePackets(!IrisSettings.sendOnlinePackets());
+                listView.adapter.update(true);
+                break;
+            case 34:
+                IrisSettings.setSendUploadProgress(!IrisSettings.sendUploadProgress());
+                listView.adapter.update(true);
+                break;
+            case 35:
+                IrisSettings.setSendOfflinePacketAfterOnline(!IrisSettings.sendOfflinePacketAfterOnline());
+                listView.adapter.update(true);
+                break;
         }
     }
 
