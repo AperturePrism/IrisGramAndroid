@@ -4003,6 +4003,13 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null || parentFragment == null) {
             return;
         }
+        if (IrisSettings.markReadAfterAction() && !IrisSettings.sendReadMessages()) {
+            if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
+                getMessagesController().irisMarkReadAfterAction(messageObject.getFromChatId());
+            } else {
+                getMessagesController().irisMarkReadAfterAction(messageObject.getDialogId());
+            }
+        }
         TLRPC.TL_messages_sendReaction req = new TLRPC.TL_messages_sendReaction();
         if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
             req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
@@ -4439,12 +4446,38 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         });
     }
 
+    private static int irisScheduleDelay(SendMessageParams p) {
+        long size = 0;
+        if (p.document != null) {
+            size = p.document.size;
+        } else if (p.photo != null && p.photo.sizes != null) {
+            for (int a = 0, n = p.photo.sizes.size(); a < n; a++) {
+                TLRPC.PhotoSize photoSize = p.photo.sizes.get(a);
+                if (photoSize.size > size) {
+                    size = photoSize.size;
+                }
+            }
+        }
+        if (size <= 0) {
+            return 12;
+        }
+        int extra = (int) Math.ceil(Math.max(6.0, Math.ceil(size / 1024.0 / 1024.0 * 0.7)));
+        return 12 + extra + 1;
+    }
+
     public void sendMessage(SendMessageParams sendMessageParams) {
         if (IrisSettings.shouldSendWithoutSound()) {
             sendMessageParams.notify = false;
         }
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
+        if (IrisSettings.isUseScheduledMessages() && sendMessageParams.scheduleDate == 0
+                && sendMessageParams.retryMessageObject == null
+                && sendMessageParams.sendingStory == null
+                && sendMessageChatArguments.welcomeMessageChatId == 0
+                && !DialogObject.isEncryptedDialog(sendMessageParams.peer)) {
+            sendMessageParams.scheduleDate = getConnectionsManager().getCurrentTime() + irisScheduleDelay(sendMessageParams);
+        }
         String message = sendMessageParams.message;
         String caption = sendMessageParams.caption;
         TLRPC.MessageMedia location = sendMessageParams.location;
@@ -4502,6 +4535,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
         if (peer == 0) {
             return;
+        }
+        if (IrisSettings.markReadAfterAction() && !IrisSettings.sendReadMessages()
+                && scheduleDate == 0 && sendMessageChatArguments.welcomeMessageChatId == 0
+                && !DialogObject.isEncryptedDialog(peer)) {
+            getMessagesController().irisMarkReadAfterAction(peer);
         }
         if (richMessage != null && DialogObject.isEncryptedDialog(peer)) {
             return;

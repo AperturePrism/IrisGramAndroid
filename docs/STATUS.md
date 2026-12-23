@@ -48,6 +48,12 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
   `SendMessageParams.notify` 置为 `false`（静音发送）
 - Save deleted messages：开启后 `MessagesController.processUpdateArray` 不再把
   `updateDeleteMessages` / `updateDeleteChannelMessages` 计入删除队列，消息保留在本地数据库与聊天界面里
+- Read on interact：Ghost mode 下发送消息或点表情回应时，`MessagesController.irisMarkReadAfterAction`
+  用会话 `top_message` 直接发一次已读 RPC（`completeReadTaskInternal`）。仅在未发已读回执时生效
+- Schedule messages：Ghost mode 打开本项后，`SendMessagesHelper.sendMessage` 把普通发送改成
+  定时发送（文字约 12 秒后，带媒体按大小加时，同桌面端 `getScheduleTime`），发送请求带 `schedule_date`
+- Story ghost mode alert：未开 Ghost mode 且还在发故事已读回执时，`StoryViewer.open` 先弹窗询问；
+  选 Yes 临时开启 Ghost mode（看完关闭故事后由 `StoryViewer.close` 复原），选 No 直接打开
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

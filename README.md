@@ -16,7 +16,8 @@ official upstream and carries the IrisGram branding and fork configuration on to
 AyuGram-style features are being ported (see [docs/FEATURES.md](docs/FEATURES.md)):
 
 - Ghost mode: no read receipts, story read receipts, online status or typing/upload
-  progress; go offline automatically after online; silent sends
+  progress; go offline automatically after online; read on interact; scheduled sends;
+  story ghost mode alert; silent sends
 - Save deleted messages
 - Disable open link warning, message time with seconds
 

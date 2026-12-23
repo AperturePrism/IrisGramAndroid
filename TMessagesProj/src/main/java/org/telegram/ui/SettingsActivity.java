@@ -853,6 +853,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(37, 0, 0, 0, irisContext.getString(R.string.IrisShowMessageSeconds), null, IrisSettings.showMessageSeconds() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(38, 0, 0, 0, irisContext.getString(R.string.IrisSendWithoutSound), null, irisSoundText));
         items.add(SettingCell.Factory.of(39, 0, 0, 0, irisContext.getString(R.string.IrisSaveDeletedMessages), null, IrisSettings.saveDeletedMessages() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(40, 0, 0, 0, irisContext.getString(R.string.IrisReadOnInteract), null, IrisSettings.markReadAfterAction() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(41, 0, 0, 0, irisContext.getString(R.string.IrisUseScheduledMessages), null, IrisSettings.useScheduledMessages() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(42, 0, 0, 0, irisContext.getString(R.string.IrisSuggestGhostModeBeforeViewingStory), null, IrisSettings.suggestGhostModeBeforeViewingStory() ? irisOn : irisOff));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1040,6 +1043,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 39:
                 IrisSettings.setSaveDeletedMessages(!IrisSettings.saveDeletedMessages());
+                listView.adapter.update(true);
+                break;
+            case 40:
+                IrisSettings.setMarkReadAfterAction(!IrisSettings.markReadAfterAction());
+                listView.adapter.update(true);
+                break;
+            case 41:
+                IrisSettings.setUseScheduledMessages(!IrisSettings.useScheduledMessages());
+                listView.adapter.update(true);
+                break;
+            case 42:
+                IrisSettings.setSuggestGhostModeBeforeViewingStory(!IrisSettings.suggestGhostModeBeforeViewingStory());
                 listView.adapter.update(true);
                 break;
         }

@@ -18,11 +18,12 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Disable Open Link Warning | Disable open link warning | `AlertsCreator.showOpenUrlAlert` 跳过确认框直接打开 |
 | Show Message Seconds | Show message seconds | `ChatMessageCell.timeString` 使用带秒的时间格式 |
 | Save Deleted Messages | Save deleted messages | `MessagesController.processUpdateArray` 跳过服务器删除更新（`updateDeleteMessages` / `updateDeleteChannelMessages`），消息留在本地 |
+| Read on Interact | Read on interact | 未发已读回执时，发送消息或点表情回应会通过 `MessagesController.irisMarkReadAfterAction` 补发一次已读 RPC |
+| Schedule Messages | Schedule messages | Ghost mode 下把普通发送改成定时发送（约 12 秒后发出，媒体按大小延长，同桌面端 `getScheduleTime`） |
+| Story Ghost Mode Alert | Story ghost mode alert | 打开故事前弹窗询问是否临时开启 Ghost mode，看完关闭故事后复原 |
 
 ## 计划中（待移植）
 
-- Ghost：“Read on Interact”（markReadAfterAction）、“Schedule Messages”（useScheduledMessages）、
-  “Story Ghost Mode Alert”（suggestGhostModeBeforeViewingStory）
 - Spy：Message History（编辑历史）、Save for Bots
 - 其它：Local Premium、Disable Ads、Disable Stories、Disable Custom Backgrounds、
   Hide Premium Statuses、Filters、Streamer Mode、Message Shot、Show Peer ID 等

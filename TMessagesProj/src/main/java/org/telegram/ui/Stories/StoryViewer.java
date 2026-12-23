@@ -70,6 +70,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.video.VideoPlayerHolderBase;
+import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stories;
 import org.telegram.ui.ActionBar.AdjustPanLayoutHelper;
@@ -368,6 +369,39 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
         open(UserConfig.selectedAccount, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
     }
     public void open(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
+        if (irisSuggestGhostMode(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed)) {
+            return;
+        }
+        openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+    }
+
+    private boolean irisSuggestGhostMode(final int account, final Context context, final TL_stories.StoryItem storyItem, final ArrayList<Long> peerIds, final int position, final StoriesController.StoriesList storiesList, final TL_stories.PeerStories userStories, final PlaceProvider placeProvider, final boolean reversed) {
+        if (!IrisSettings.suggestGhostModeBeforeViewingStory() || !IrisSettings.sendReadStories() || IrisSettings.isGhostModeActive()) {
+            return false;
+        }
+        if (!(context instanceof Activity) || !isContextSafe(context)) {
+            return false;
+        }
+        try {
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(context)
+                    .setTitle(context.getString(R.string.IrisStoryGhostModeTitle))
+                    .setMessage(context.getString(R.string.IrisStoryGhostModeText))
+                    .setPositiveButton(context.getString(R.string.IrisStoryGhostModeYes), (dialog, which) -> {
+                        IrisSettings.enableGhostModeForStory();
+                        open(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+                    })
+                    .setNegativeButton(context.getString(R.string.IrisStoryGhostModeNo), (dialog, which) -> {
+                        openInternal(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
+                    })
+                    .show();
+            return true;
+        } catch (Exception e) {
+            FileLog.e(e);
+            return false;
+        }
+    }
+
+    private void openInternal(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
         if (!isContextSafe(context)) {
             doOnAnimationReadyRunnables.clear();
             return;
@@ -2670,6 +2704,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     public void close(boolean backAnimation) {
+        IrisSettings.disableGhostModeAfterStory();
         AndroidUtilities.hideKeyboard(windowView);
         isClosed = true;
         invalidateOutRect = true;

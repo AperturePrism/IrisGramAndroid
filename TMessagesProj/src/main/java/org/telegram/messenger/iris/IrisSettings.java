@@ -16,6 +16,9 @@ public final class IrisSettings {
     private static final String SHOW_MESSAGE_SECONDS = "showMessageSeconds";
     private static final String SEND_WITHOUT_SOUND = "sendWithoutSound";
     private static final String SAVE_DELETED_MESSAGES = "saveDeletedMessages";
+    private static final String MARK_READ_AFTER_ACTION = "markReadAfterAction";
+    private static final String USE_SCHEDULED_MESSAGES = "useScheduledMessages";
+    private static final String SUGGEST_GHOST_MODE_BEFORE_VIEWING_STORY = "suggestGhostModeBeforeViewingStory";
 
     private IrisSettings() {
     }
@@ -88,6 +91,34 @@ public final class IrisSettings {
         prefs().edit().putBoolean(SAVE_DELETED_MESSAGES, value).apply();
     }
 
+    public static boolean markReadAfterAction() {
+        return prefs().getBoolean(MARK_READ_AFTER_ACTION, true);
+    }
+
+    public static void setMarkReadAfterAction(boolean value) {
+        prefs().edit().putBoolean(MARK_READ_AFTER_ACTION, value).apply();
+    }
+
+    public static boolean useScheduledMessages() {
+        return prefs().getBoolean(USE_SCHEDULED_MESSAGES, false);
+    }
+
+    public static void setUseScheduledMessages(boolean value) {
+        prefs().edit().putBoolean(USE_SCHEDULED_MESSAGES, value).apply();
+    }
+
+    public static boolean isUseScheduledMessages() {
+        return isGhostModeActive() && useScheduledMessages();
+    }
+
+    public static boolean suggestGhostModeBeforeViewingStory() {
+        return prefs().getBoolean(SUGGEST_GHOST_MODE_BEFORE_VIEWING_STORY, true);
+    }
+
+    public static void setSuggestGhostModeBeforeViewingStory(boolean value) {
+        prefs().edit().putBoolean(SUGGEST_GHOST_MODE_BEFORE_VIEWING_STORY, value).apply();
+    }
+
     public static int sendWithoutSound() {
         return prefs().getInt(SEND_WITHOUT_SOUND, 0);
     }
@@ -116,5 +147,19 @@ public final class IrisSettings {
                 .putBoolean(GHOST_UPLOAD_PROGRESS, !enabled)
                 .putBoolean(GHOST_OFFLINE_AFTER_ONLINE, enabled)
                 .apply();
+    }
+
+    private static boolean storyGhostModeTemporary;
+
+    public static void enableGhostModeForStory() {
+        setGhostModeEnabled(true);
+        storyGhostModeTemporary = true;
+    }
+
+    public static void disableGhostModeAfterStory() {
+        if (storyGhostModeTemporary) {
+            storyGhostModeTemporary = false;
+            setGhostModeEnabled(false);
+        }
     }
 }

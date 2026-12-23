@@ -16,4 +16,11 @@
     <string name="IrisSendWithoutSoundInGhostMode">In Ghost mode</string>
     <string name="IrisSendWithoutSoundAlways">Always</string>
     <string name="IrisSaveDeletedMessages">Save deleted messages</string>
+    <string name="IrisReadOnInteract">Read on interact</string>
+    <string name="IrisUseScheduledMessages">Schedule messages</string>
+    <string name="IrisSuggestGhostModeBeforeViewingStory">Story ghost mode alert</string>
+    <string name="IrisStoryGhostModeTitle">Ghost mode</string>
+    <string name="IrisStoryGhostModeText">Do you want to enable Ghost mode before viewing the story?</string>
+    <string name="IrisStoryGhostModeYes">Yes</string>
+    <string name="IrisStoryGhostModeNo">No</string>
 </resources>

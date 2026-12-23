@@ -12755,6 +12755,31 @@ public class MessagesController extends BaseController implements NotificationCe
         if (!IrisSettings.sendReadMessages()) {
             return;
         }
+        completeReadTaskInternal(task);
+    }
+
+    public void irisMarkReadAfterAction(long dialogId) {
+        if (!IrisSettings.markReadAfterAction() || IrisSettings.sendReadMessages()) {
+            return;
+        }
+        if (dialogId == 0 || DialogObject.isEncryptedDialog(dialogId)) {
+            return;
+        }
+        final TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
+        if (dialog == null || dialog.top_message == 0) {
+            return;
+        }
+        final int maxId = dialog.top_message;
+        Utilities.stageQueue.postRunnable(() -> {
+            ReadTask task = new ReadTask();
+            task.dialogId = dialogId;
+            task.maxId = maxId;
+            task.sendRequestTime = 0;
+            completeReadTaskInternal(task);
+        });
+    }
+
+    private void completeReadTaskInternal(ReadTask task) {
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
