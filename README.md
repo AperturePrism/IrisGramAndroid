@@ -11,6 +11,18 @@ official upstream and carries the IrisGram branding and fork configuration on to
 - API credentials are injected at build time from `TELEGRAM_APP_ID` / `TELEGRAM_APP_HASH`.
 - Google Play Billing, passkeys and FPN are disabled (they only work with the official app id).
 
+## IrisGram features
+
+AyuGram-style features are being ported (see [docs/FEATURES.md](docs/FEATURES.md)):
+
+- Ghost mode: no read receipts, story read receipts, online status or typing/upload
+  progress; go offline automatically after online; silent sends
+- Save deleted messages
+- Disable open link warning, message time with seconds
+
+The settings live under **Settings → IrisGram** and are stored in
+`SharedPreferences("iris_settings")`.
+
 ## Downloads
 
 APK builds are attached to the [GitHub releases](https://github.com/AperturePrism/IrisGramAndroid/releases).
