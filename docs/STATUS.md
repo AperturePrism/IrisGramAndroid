@@ -40,6 +40,13 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
     typing / 上传进度
   - Send offline after online：上线包成功后立刻补发一个离线包
 
+其他移植的 AyuGram 设置：
+
+- Disable open link warning：`AlertsCreator.showOpenUrlAlert` 不再弹打开链接确认框，直接打开
+- Show message seconds：`ChatMessageCell.timeString` 的时间格式带秒（`getFormatterDayWithSeconds`）
+
+版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
+
 ## 同步上游
 
 ```bash

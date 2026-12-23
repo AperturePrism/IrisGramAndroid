@@ -12,6 +12,8 @@ public final class IrisSettings {
     private static final String GHOST_ONLINE_PACKETS = "ghost_sendOnlinePackets";
     private static final String GHOST_UPLOAD_PROGRESS = "ghost_sendUploadProgress";
     private static final String GHOST_OFFLINE_AFTER_ONLINE = "ghost_sendOfflinePacketAfterOnline";
+    private static final String DISABLE_OPEN_LINK_WARNING = "disableOpenLinkWarning";
+    private static final String SHOW_MESSAGE_SECONDS = "showMessageSeconds";
 
     private IrisSettings() {
     }
@@ -58,6 +60,22 @@ public final class IrisSettings {
 
     public static void setSendOfflinePacketAfterOnline(boolean value) {
         prefs().edit().putBoolean(GHOST_OFFLINE_AFTER_ONLINE, value).apply();
+    }
+
+    public static boolean disableOpenLinkWarning() {
+        return prefs().getBoolean(DISABLE_OPEN_LINK_WARNING, false);
+    }
+
+    public static void setDisableOpenLinkWarning(boolean value) {
+        prefs().edit().putBoolean(DISABLE_OPEN_LINK_WARNING, value).apply();
+    }
+
+    public static boolean showMessageSeconds() {
+        return prefs().getBoolean(SHOW_MESSAGE_SECONDS, false);
+    }
+
+    public static void setShowMessageSeconds(boolean value) {
+        prefs().edit().putBoolean(SHOW_MESSAGE_SECONDS, value).apply();
     }
 
     public static boolean isGhostModeActive() {

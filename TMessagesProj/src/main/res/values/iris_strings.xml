@@ -9,4 +9,6 @@
     <string name="IrisSendOfflinePacketAfterOnline">Send offline after online</string>
     <string name="IrisEnabled">On</string>
     <string name="IrisDisabled">Off</string>
+    <string name="IrisDisableOpenLinkWarning">Disable open link warning</string>
+    <string name="IrisShowMessageSeconds">Show message seconds</string>
 </resources>

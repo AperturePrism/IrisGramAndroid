@@ -845,6 +845,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(33, 0, 0, 0, irisContext.getString(R.string.IrisSendOnlinePackets), null, IrisSettings.sendOnlinePackets() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(34, 0, 0, 0, irisContext.getString(R.string.IrisSendUploadProgress), null, IrisSettings.sendUploadProgress() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(35, 0, 0, 0, irisContext.getString(R.string.IrisSendOfflinePacketAfterOnline), null, IrisSettings.sendOfflinePacketAfterOnline() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(36, 0, 0, 0, irisContext.getString(R.string.IrisDisableOpenLinkWarning), null, IrisSettings.disableOpenLinkWarning() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(37, 0, 0, 0, irisContext.getString(R.string.IrisShowMessageSeconds), null, IrisSettings.showMessageSeconds() ? irisOn : irisOff));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1016,6 +1018,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 35:
                 IrisSettings.setSendOfflinePacketAfterOnline(!IrisSettings.sendOfflinePacketAfterOnline());
+                listView.adapter.update(true);
+                break;
+            case 36:
+                IrisSettings.setDisableOpenLinkWarning(!IrisSettings.disableOpenLinkWarning());
+                listView.adapter.update(true);
+                break;
+            case 37:
+                IrisSettings.setShowMessageSeconds(!IrisSettings.showMessageSeconds());
                 listView.adapter.update(true);
                 break;
         }
