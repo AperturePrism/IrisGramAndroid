@@ -15,6 +15,7 @@ public final class IrisSettings {
     private static final String DISABLE_OPEN_LINK_WARNING = "disableOpenLinkWarning";
     private static final String SHOW_MESSAGE_SECONDS = "showMessageSeconds";
     private static final String SEND_WITHOUT_SOUND = "sendWithoutSound";
+    private static final String SAVE_DELETED_MESSAGES = "saveDeletedMessages";
 
     private IrisSettings() {
     }
@@ -77,6 +78,14 @@ public final class IrisSettings {
 
     public static void setShowMessageSeconds(boolean value) {
         prefs().edit().putBoolean(SHOW_MESSAGE_SECONDS, value).apply();
+    }
+
+    public static boolean saveDeletedMessages() {
+        return prefs().getBoolean(SAVE_DELETED_MESSAGES, false);
+    }
+
+    public static void setSaveDeletedMessages(boolean value) {
+        prefs().edit().putBoolean(SAVE_DELETED_MESSAGES, value).apply();
     }
 
     public static int sendWithoutSound() {

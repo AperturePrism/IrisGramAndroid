@@ -17,12 +17,13 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Send without Sound | Send without sound（Never / In Ghost mode / Always） | `SendMessagesHelper.sendMessage` 把 `SendMessageParams.notify` 设为 `false` |
 | Disable Open Link Warning | Disable open link warning | `AlertsCreator.showOpenUrlAlert` 跳过确认框直接打开 |
 | Show Message Seconds | Show message seconds | `ChatMessageCell.timeString` 使用带秒的时间格式 |
+| Save Deleted Messages | Save deleted messages | `MessagesController.processUpdateArray` 跳过服务器删除更新（`updateDeleteMessages` / `updateDeleteChannelMessages`），消息留在本地 |
 
 ## 计划中（待移植）
 
 - Ghost：“Read on Interact”（markReadAfterAction）、“Schedule Messages”（useScheduledMessages）、
   “Story Ghost Mode Alert”（suggestGhostModeBeforeViewingStory）
-- Spy：Save Deleted Messages、Message History（编辑历史）、Save for Bots
+- Spy：Message History（编辑历史）、Save for Bots
 - 其它：Local Premium、Disable Ads、Disable Stories、Disable Custom Backgrounds、
   Hide Premium Statuses、Filters、Streamer Mode、Message Shot、Show Peer ID 等
 

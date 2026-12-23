@@ -15,4 +15,5 @@
     <string name="IrisSendWithoutSoundNever">Never</string>
     <string name="IrisSendWithoutSoundInGhostMode">In Ghost mode</string>
     <string name="IrisSendWithoutSoundAlways">Always</string>
+    <string name="IrisSaveDeletedMessages">Save deleted messages</string>
 </resources>
