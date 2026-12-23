@@ -6,6 +6,9 @@ on:
       - master
     tags:
       - 'v*'
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
   workflow_dispatch:
 
@@ -66,6 +69,14 @@ jobs:
             ARGS+=("-PRELEASE_STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" "-PRELEASE_KEY_ALIAS=$ANDROID_KEY_ALIAS" "-PRELEASE_KEY_PASSWORD=$ANDROID_KEY_PASSWORD")
           fi
           ./gradlew :TMessagesProj_App:assembleAfatRelease "${ARGS[@]}"
+
+      - name: Inspect APK.
+        run: |
+          APK="$(find TMessagesProj_App/build/outputs/apk -name '*.apk' | head -n1)"
+          ls -la "$APK"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$BUILD_TOOLS/aapt2" dump badging "$APK" | head -n 4
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | head -n 5
 
       - name: Upload artifact.
         uses: actions/upload-artifact@v4
