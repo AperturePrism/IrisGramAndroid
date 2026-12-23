@@ -158,6 +158,9 @@ android {
     defaultConfig {
         minSdk 23
 
+        buildConfigField "int", "APP_ID", (System.getenv("TELEGRAM_APP_ID") ?: "4")
+        buildConfigField "String", "APP_HASH", "\"" + (System.getenv("TELEGRAM_APP_HASH") ?: "014b35b6184100b085b0d0572f9b5103") + "\""
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true
