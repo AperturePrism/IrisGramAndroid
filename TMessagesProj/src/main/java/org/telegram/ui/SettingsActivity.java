@@ -838,6 +838,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         final Context irisContext = getContext();
         final String irisOn = irisContext.getString(R.string.IrisEnabled);
         final String irisOff = irisContext.getString(R.string.IrisDisabled);
+        final int irisSound = IrisSettings.sendWithoutSound();
+        final String irisSoundText = irisSound == 2 ? irisContext.getString(R.string.IrisSendWithoutSoundAlways)
+                : irisSound == 1 ? irisContext.getString(R.string.IrisSendWithoutSoundInGhostMode)
+                : irisContext.getString(R.string.IrisSendWithoutSoundNever);
         items.add(UItem.asHeader("IrisGram"));
         items.add(SettingCell.Factory.of(30, 0xFF7B61FF, 0xFF5B4BE0, 0, irisContext.getString(R.string.IrisGhostMode), irisContext.getString(R.string.IrisGhostModeInfo), IrisSettings.isGhostModeActive() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(31, 0, 0, 0, irisContext.getString(R.string.IrisSendReadMessages), null, IrisSettings.sendReadMessages() ? irisOn : irisOff));
@@ -847,6 +851,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(35, 0, 0, 0, irisContext.getString(R.string.IrisSendOfflinePacketAfterOnline), null, IrisSettings.sendOfflinePacketAfterOnline() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(36, 0, 0, 0, irisContext.getString(R.string.IrisDisableOpenLinkWarning), null, IrisSettings.disableOpenLinkWarning() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(37, 0, 0, 0, irisContext.getString(R.string.IrisShowMessageSeconds), null, IrisSettings.showMessageSeconds() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(38, 0, 0, 0, irisContext.getString(R.string.IrisSendWithoutSound), null, irisSoundText));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1026,6 +1031,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 37:
                 IrisSettings.setShowMessageSeconds(!IrisSettings.showMessageSeconds());
+                listView.adapter.update(true);
+                break;
+            case 38:
+                IrisSettings.setSendWithoutSound((IrisSettings.sendWithoutSound() + 1) % 3);
                 listView.adapter.update(true);
                 break;
         }

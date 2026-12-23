@@ -14,6 +14,7 @@ public final class IrisSettings {
     private static final String GHOST_OFFLINE_AFTER_ONLINE = "ghost_sendOfflinePacketAfterOnline";
     private static final String DISABLE_OPEN_LINK_WARNING = "disableOpenLinkWarning";
     private static final String SHOW_MESSAGE_SECONDS = "showMessageSeconds";
+    private static final String SEND_WITHOUT_SOUND = "sendWithoutSound";
 
     private IrisSettings() {
     }
@@ -76,6 +77,22 @@ public final class IrisSettings {
 
     public static void setShowMessageSeconds(boolean value) {
         prefs().edit().putBoolean(SHOW_MESSAGE_SECONDS, value).apply();
+    }
+
+    public static int sendWithoutSound() {
+        return prefs().getInt(SEND_WITHOUT_SOUND, 0);
+    }
+
+    public static void setSendWithoutSound(int value) {
+        prefs().edit().putInt(SEND_WITHOUT_SOUND, value).apply();
+    }
+
+    public static boolean shouldSendWithoutSound() {
+        final int value = sendWithoutSound();
+        if (value == 2) {
+            return true;
+        }
+        return value == 1 && isGhostModeActive();
     }
 
     public static boolean isGhostModeActive() {

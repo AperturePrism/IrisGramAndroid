@@ -44,6 +44,8 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
 
 - Disable open link warning：`AlertsCreator.showOpenUrlAlert` 不再弹打开链接确认框，直接打开
 - Show message seconds：`ChatMessageCell.timeString` 的时间格式带秒（`getFormatterDayWithSeconds`）
+- Send without sound（Never / In Ghost mode / Always）：`SendMessagesHelper.sendMessage` 里把
+  `SendMessageParams.notify` 置为 `false`（静音发送）
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

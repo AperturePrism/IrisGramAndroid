@@ -11,4 +11,8 @@
     <string name="IrisDisabled">Off</string>
     <string name="IrisDisableOpenLinkWarning">Disable open link warning</string>
     <string name="IrisShowMessageSeconds">Show message seconds</string>
+    <string name="IrisSendWithoutSound">Send without sound</string>
+    <string name="IrisSendWithoutSoundNever">Never</string>
+    <string name="IrisSendWithoutSoundInGhostMode">In Ghost mode</string>
+    <string name="IrisSendWithoutSoundAlways">Always</string>
 </resources>
