@@ -859,6 +859,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(43, 0, 0, 0, irisContext.getString(R.string.IrisSaveInBotDialogs), null, IrisSettings.saveForBots() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(44, 0, 0, 0, irisContext.getString(R.string.IrisDisableAds), null, IrisSettings.disableAds() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(45, 0, 0, 0, irisContext.getString(R.string.IrisLocalPremium), null, IrisSettings.localPremium() ? irisOn : irisOff));
+        final int irisShowPeerId = IrisSettings.showPeerId();
+        final String irisShowPeerIdText = irisShowPeerId == 1 ? irisContext.getString(R.string.IrisShowPeerIdTelegram)
+                : irisShowPeerId == 2 ? irisContext.getString(R.string.IrisShowPeerIdBot)
+                : irisContext.getString(R.string.IrisShowPeerIdHidden);
+        items.add(SettingCell.Factory.of(46, 0, 0, 0, irisContext.getString(R.string.IrisDisableCustomBackgrounds), null, IrisSettings.disableCustomBackgrounds() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(47, 0, 0, 0, irisContext.getString(R.string.IrisHidePremiumStatuses), null, IrisSettings.hidePremiumStatuses() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(48, 0, 0, 0, irisContext.getString(R.string.IrisShowPeerId), null, irisShowPeerIdText));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1070,6 +1077,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 45:
                 IrisSettings.setLocalPremium(!IrisSettings.localPremium());
+                listView.adapter.update(true);
+                break;
+            case 46:
+                IrisSettings.setDisableCustomBackgrounds(!IrisSettings.disableCustomBackgrounds());
+                listView.adapter.update(true);
+                break;
+            case 47:
+                IrisSettings.setHidePremiumStatuses(!IrisSettings.hidePremiumStatuses());
+                listView.adapter.update(true);
+                break;
+            case 48:
+                IrisSettings.setShowPeerId((IrisSettings.showPeerId() + 1) % 3);
                 listView.adapter.update(true);
                 break;
         }

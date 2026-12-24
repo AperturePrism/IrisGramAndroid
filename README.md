@@ -19,7 +19,8 @@ AyuGram-style features are being ported (see [docs/FEATURES.md](docs/FEATURES.md
   progress; go offline automatically after online; read on interact; scheduled sends;
   story ghost mode alert; silent sends
 - Save deleted messages (bots optional), disable ads, local Telegram Premium
-- Disable open link warning, message time with seconds
+- Disable open link warning, message time with seconds, hide premium statuses
+- Disable custom backgrounds, show peer ID in profiles
 
 The settings live under **Settings → IrisGram** and are stored in
 `SharedPreferences("iris_settings")`.

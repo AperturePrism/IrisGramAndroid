@@ -22,6 +22,9 @@ public final class IrisSettings {
     private static final String SAVE_FOR_BOTS = "saveForBots";
     private static final String DISABLE_ADS = "disableAds";
     private static final String LOCAL_PREMIUM = "localPremium";
+    private static final String DISABLE_CUSTOM_BACKGROUNDS = "disableCustomBackgrounds";
+    private static final String HIDE_PREMIUM_STATUSES = "hidePremiumStatuses";
+    private static final String SHOW_PEER_ID = "showPeerId";
 
     private IrisSettings() {
     }
@@ -144,6 +147,30 @@ public final class IrisSettings {
 
     public static void setLocalPremium(boolean value) {
         prefs().edit().putBoolean(LOCAL_PREMIUM, value).apply();
+    }
+
+    public static boolean disableCustomBackgrounds() {
+        return prefs().getBoolean(DISABLE_CUSTOM_BACKGROUNDS, false);
+    }
+
+    public static void setDisableCustomBackgrounds(boolean value) {
+        prefs().edit().putBoolean(DISABLE_CUSTOM_BACKGROUNDS, value).apply();
+    }
+
+    public static boolean hidePremiumStatuses() {
+        return prefs().getBoolean(HIDE_PREMIUM_STATUSES, false);
+    }
+
+    public static void setHidePremiumStatuses(boolean value) {
+        prefs().edit().putBoolean(HIDE_PREMIUM_STATUSES, value).apply();
+    }
+
+    public static int showPeerId() {
+        return prefs().getInt(SHOW_PEER_ID, 2);
+    }
+
+    public static void setShowPeerId(int value) {
+        prefs().edit().putInt(SHOW_PEER_ID, value).apply();
     }
 
     public static int sendWithoutSound() {

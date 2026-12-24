@@ -60,6 +60,10 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
   频道 / 机器人会话里的赞助消息
 - Local Telegram Premium：`UserConfig.isPremium()` 在本地返回 true，界面按 Premium 状态工作
   （服务器端限额与权限仍以真实订阅为准）
+- Disable custom backgrounds：`ChatThemeController.getDialogWallpaper` 返回 null，聊天不再使用会话自定义背景
+- Hide premium statuses：`DialogCell` 不再绘制聊天列表里的 Premium 星标 / emoji 状态
+- Show peer ID（Hidden / Telegram API / Bot API）：`ProfileActivity` 在简介下方追加 `ID: …`，
+  Telegram API 用内部 id，Bot API 按 `-100…` / `-…` 规则格式化
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

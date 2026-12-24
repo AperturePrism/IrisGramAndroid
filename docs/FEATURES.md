@@ -24,12 +24,14 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Save in Bot Dialogs | Save in bot dialogs | `saveDeletedMessages` 打开时，`updateDeleteMessages` 中机器人私聊的消息只有本项也打开才保留，否则照常删除 |
 | Disable Ads | Disable ads | `MessagesController.getSponsoredMessages` 直接返回 null，不请求也不显示赞助消息 |
 | Local Telegram Premium | Local Telegram Premium | `UserConfig.isPremium()` 本地返回 true（无服务器端权益） |
+| Disable Custom Backgrounds | Disable custom backgrounds | `ChatThemeController.getDialogWallpaper` 返回 null，忽略会话自定义背景 |
+| Hide Premium Statuses | Hide premium statuses | `DialogCell` 不绘制聊天列表里的 Premium 星标 / emoji 状态 |
+| Show Peer ID | Show peer ID（Hidden / Telegram API / Bot API） | `ProfileActivity` 在简介下追加 `ID: …` |
 
 ## 计划中（待移植）
 
 - Spy：Message History（编辑历史）
-- 其它：Disable Stories、Disable Custom Backgrounds、
-  Hide Premium Statuses、Filters、Streamer Mode、Message Shot、Show Peer ID 等
+- 其它：Disable Stories、Filters、Streamer Mode、Message Shot 等
 
 ## 暂不适用（桌面端专属）
 

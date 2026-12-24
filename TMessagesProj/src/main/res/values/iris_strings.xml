@@ -26,4 +26,10 @@
     <string name="IrisSaveInBotDialogs">Save in bot dialogs</string>
     <string name="IrisDisableAds">Disable ads</string>
     <string name="IrisLocalPremium">Local Telegram Premium</string>
+    <string name="IrisDisableCustomBackgrounds">Disable custom backgrounds</string>
+    <string name="IrisHidePremiumStatuses">Hide premium statuses</string>
+    <string name="IrisShowPeerId">Show peer ID</string>
+    <string name="IrisShowPeerIdHidden">Hidden</string>
+    <string name="IrisShowPeerIdTelegram">Telegram API</string>
+    <string name="IrisShowPeerIdBot">Bot API</string>
 </resources>
