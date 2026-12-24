@@ -18,8 +18,15 @@ public final class IrisEditHistory {
     private IrisEditHistory() {
     }
 
+    private static volatile SharedPreferences cachedPrefs;
+
     private static SharedPreferences prefs() {
-        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, 0);
+        SharedPreferences p = cachedPrefs;
+        if (p == null) {
+            p = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, 0);
+            cachedPrefs = p;
+        }
+        return p;
     }
 
     private static String key(long dialogId, int messageId) {

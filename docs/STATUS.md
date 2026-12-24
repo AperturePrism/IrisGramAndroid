@@ -74,7 +74,8 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
 - Filters：`IrisFilters` 按桌面端 `filters_controller` 语义实现共享正则规则（每行一条，
   行首 `-` 取反、`(?i)` 忽略大小写）、屏蔽用户与 shadow-ban ID 列表，含转发来源与 via bot 判断；
   在 `ChatActivity` 历史加载（`didReceivedNotification_messagesDidLoad`）与新消息
-  （`processNewMessages`）时过滤，仅普通聊天 / 收藏夹模式，发送者自己的消息不隐藏
+  （`processNewMessages`）时过滤，仅普通聊天 / 收藏夹模式，发送者自己的消息不隐藏；
+  规则与 shadow-ban ID 按设置原文缓存解析结果，一批消息只读一次设置
 - Message shot：`IrisMessageShot` 把选中消息渲染成 PNG（发送者、时间、文本/说明、表情回应）
   写入 `files/cache/shots/` 并经 `FileProvider` 分享；消息菜单项由 `IrisSettings.showMessageShot()` 控制
 

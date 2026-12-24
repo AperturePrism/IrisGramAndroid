@@ -38,8 +38,15 @@ public final class IrisSettings {
     private IrisSettings() {
     }
 
+    private static volatile SharedPreferences cachedPrefs;
+
     private static SharedPreferences prefs() {
-        return ApplicationLoader.applicationContext.getSharedPreferences(PREFS, 0);
+        SharedPreferences p = cachedPrefs;
+        if (p == null) {
+            p = ApplicationLoader.applicationContext.getSharedPreferences(PREFS, 0);
+            cachedPrefs = p;
+        }
+        return p;
     }
 
     public static boolean sendReadMessages() {

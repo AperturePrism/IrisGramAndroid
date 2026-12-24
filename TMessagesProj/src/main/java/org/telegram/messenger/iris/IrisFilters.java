@@ -7,6 +7,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.tgnet.TLRPC;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -21,8 +22,30 @@ public final class IrisFilters {
         }
     }
 
-    private static volatile String cachedRaw;
-    private static volatile Rule[] cachedRules = new Rule[0];
+    private static final class ShadowIds {
+        final String raw;
+        final HashSet<Long> ids;
+        final int count;
+
+        ShadowIds(String raw, HashSet<Long> ids, int count) {
+            this.raw = raw;
+            this.ids = ids;
+            this.count = count;
+        }
+    }
+
+    private static final class RuleCache {
+        final String raw;
+        final Rule[] rules;
+
+        RuleCache(String raw, Rule[] rules) {
+            this.raw = raw;
+            this.rules = rules;
+        }
+    }
+
+    private static volatile ShadowIds shadowCache;
+    private static volatile RuleCache ruleCache = new RuleCache("", new Rule[0]);
 
     private IrisFilters() {
     }
@@ -31,22 +54,35 @@ public final class IrisFilters {
         return IrisSettings.filtersEnabled() && (IrisSettings.filtersEnabledInChats() || isBroadcast);
     }
 
+    private static ShadowIds shadowIds() {
+        final String raw = IrisSettings.shadowBanIds();
+        final String safeRaw = raw != null ? raw : "";
+        final ShadowIds cached = shadowCache;
+        if (cached != null && safeRaw.equals(cached.raw)) {
+            return cached;
+        }
+        final HashSet<Long> ids = new HashSet<>();
+        int count = 0;
+        for (String part : safeRaw.split("[,\\s]+")) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            count++;
+            try {
+                ids.add(Long.parseLong(part));
+            } catch (NumberFormatException ignore) {
+            }
+        }
+        final ShadowIds fresh = new ShadowIds(safeRaw, ids, count);
+        shadowCache = fresh;
+        return fresh;
+    }
+
     public static boolean isShadowBanned(long peerId) {
         if (peerId == 0) {
             return false;
         }
-        final String raw = IrisSettings.shadowBanIds();
-        if (TextUtils.isEmpty(raw)) {
-            return false;
-        }
-        final String target = Long.toString(peerId);
-        final String[] parts = raw.split("[,\\s]+");
-        for (String part : parts) {
-            if (target.equals(part)) {
-                return true;
-            }
-        }
-        return false;
+        return shadowIds().ids.contains(peerId);
     }
 
     public static int getPatternCount() {
@@ -65,18 +101,7 @@ public final class IrisFilters {
     }
 
     public static int getShadowBanCount() {
-        final String raw = IrisSettings.shadowBanIds();
-        if (TextUtils.isEmpty(raw)) {
-            return 0;
-        }
-        int count = 0;
-        final String[] parts = raw.split("[,\\s]+");
-        for (String part : parts) {
-            if (!part.isEmpty()) {
-                count++;
-            }
-        }
-        return count;
+        return shadowIds().count;
     }
 
     private static boolean isUserBlocked(long userId, int account) {
@@ -86,31 +111,33 @@ public final class IrisFilters {
         return MessagesController.getInstance(account).blockePeers.indexOfKey(userId) >= 0;
     }
 
-    private static boolean isBlockedPeer(long peerId, int account) {
-        if (peerId == 0 || !IrisSettings.filtersEnabled()) {
+    private static boolean isBlockedPeer(long peerId, boolean hideFromBlocked, int account, ShadowIds shadow) {
+        if (peerId == 0) {
             return false;
         }
-        if (isShadowBanned(peerId)) {
+        if (shadow.ids.contains(peerId)) {
             return true;
         }
-        return peerId > 0 && IrisSettings.hideFromBlocked() && isUserBlocked(peerId, account);
+        return peerId > 0 && hideFromBlocked && isUserBlocked(peerId, account);
     }
 
-    private static boolean isBlockedSender(MessageObject item, long fromId, long dialogId, int account) {
+    private static boolean isBlockedSender(MessageObject item, long fromId, long dialogId, int account, boolean hideFromBlocked, ShadowIds shadow) {
         boolean shadowBanMatched = false;
         boolean blocked = false;
-        if (fromId != 0 && fromId != dialogId && isShadowBanned(fromId)) {
-            shadowBanMatched = true;
-            blocked = true;
-        }
-        if (fromId != 0 && fromId != dialogId && fromId > 0 && isUserBlocked(fromId, account)) {
-            blocked = true;
+        if (fromId != 0 && fromId != dialogId) {
+            if (shadow.ids.contains(fromId)) {
+                shadowBanMatched = true;
+                blocked = true;
+            }
+            if (fromId > 0 && isUserBlocked(fromId, account)) {
+                blocked = true;
+            }
         }
         final TLRPC.Message owner = item.messageOwner;
         if (owner != null && owner.fwd_from != null && owner.fwd_from.from_id != null) {
             final long originalId = MessageObject.getPeerId(owner.fwd_from.from_id);
             if (originalId != 0 && originalId != dialogId) {
-                final boolean originalShadow = isShadowBanned(originalId);
+                final boolean originalShadow = shadow.ids.contains(originalId);
                 final boolean originalBlocked = originalId > 0 && isUserBlocked(originalId, account);
                 if (originalShadow || originalBlocked) {
                     shadowBanMatched = originalShadow;
@@ -118,41 +145,43 @@ public final class IrisFilters {
                 }
             }
         }
-        return IrisSettings.filtersEnabled() && (shadowBanMatched || IrisSettings.hideFromBlocked()) && blocked;
+        return (shadowBanMatched || hideFromBlocked) && blocked;
     }
 
-    private static boolean filterBlocked(MessageObject item, long dialogId, int account) {
+    private static boolean filterBlocked(MessageObject item, long dialogId, int account, boolean hideFromBlocked, ShadowIds shadow) {
         final long fromId = item.getFromChatId();
-        if (fromId != dialogId && isBlockedSender(item, fromId, dialogId, account)) {
+        if (fromId != dialogId && isBlockedSender(item, fromId, dialogId, account, hideFromBlocked, shadow)) {
             return true;
         }
-        if (item.messageOwner != null && item.messageOwner.via_bot_id != 0 && isBlockedPeer(item.messageOwner.via_bot_id, account)) {
+        if (item.messageOwner != null && item.messageOwner.via_bot_id != 0 && isBlockedPeer(item.messageOwner.via_bot_id, hideFromBlocked, account, shadow)) {
             return true;
         }
         return false;
     }
 
-    private static String extractText(MessageObject item) {
-        final StringBuilder sb = new StringBuilder();
+    private static CharSequence extractText(MessageObject item) {
         final CharSequence text = item.messageText;
-        if (!TextUtils.isEmpty(text)) {
-            sb.append(text);
-        }
         final CharSequence caption = item.caption;
-        if (!TextUtils.isEmpty(caption) && !TextUtils.equals(caption, text)) {
-            if (sb.length() > 0) {
-                sb.append('\n');
-            }
-            sb.append(caption);
+        final boolean hasText = !TextUtils.isEmpty(text);
+        final boolean hasCaption = !TextUtils.isEmpty(caption) && !TextUtils.equals(caption, text);
+        if (hasText && hasCaption) {
+            return new StringBuilder(text).append('\n').append(caption);
         }
-        return sb.toString();
+        if (hasText) {
+            return text;
+        }
+        if (hasCaption) {
+            return caption;
+        }
+        return null;
     }
 
     private static Rule[] rules() {
         final String raw = IrisSettings.filterPatterns();
         final String safeRaw = raw != null ? raw : "";
-        if (safeRaw.equals(cachedRaw)) {
-            return cachedRules;
+        final RuleCache cached = ruleCache;
+        if (safeRaw.equals(cached.raw)) {
+            return cached.rules;
         }
         final ArrayList<Rule> list = new ArrayList<>();
         final String[] lines = safeRaw.split("\\n");
@@ -180,13 +209,11 @@ public final class IrisFilters {
             }
         }
         final Rule[] compiled = list.toArray(new Rule[0]);
-        cachedRules = compiled;
-        cachedRaw = safeRaw;
+        ruleCache = new RuleCache(safeRaw, compiled);
         return compiled;
     }
 
-    private static boolean matchesPatterns(String text) {
-        final Rule[] rules = rules();
+    private static boolean matchesPatterns(CharSequence text, Rule[] rules) {
         for (Rule rule : rules) {
             final boolean found = rule.pattern.matcher(text).find();
             if ((!rule.reversed && found) || (rule.reversed && !found)) {
@@ -203,33 +230,46 @@ public final class IrisFilters {
         if (!IrisSettings.filtersEnabled()) {
             return false;
         }
+        final ShadowIds shadow = shadowIds();
+        final boolean hideFromBlocked = IrisSettings.hideFromBlocked();
+        final boolean patternsEnabled = IrisSettings.filtersEnabledInChats() || isBroadcast;
+        final Rule[] rules = patternsEnabled ? rules() : null;
+        return isFiltered(item, dialogId, account, shadow, hideFromBlocked, patternsEnabled, rules);
+    }
+
+    private static boolean isFiltered(MessageObject item, long dialogId, int account, ShadowIds shadow, boolean hideFromBlocked, boolean patternsEnabled, Rule[] rules) {
         if (item.isOut()) {
             return false;
         }
         if (item.isDateObject || item.type < 0 || item.getId() <= 0 || item.messageOwner.action != null || item.isSponsored()) {
             return false;
         }
-        if (filterBlocked(item, dialogId, account)) {
+        if (filterBlocked(item, dialogId, account, hideFromBlocked, shadow)) {
             return true;
         }
-        if (!isEnabledFor(isBroadcast)) {
+        if (!patternsEnabled || rules == null || rules.length == 0) {
             return false;
         }
-        final String text = extractText(item);
+        final CharSequence text = extractText(item);
         if (TextUtils.isEmpty(text)) {
             return false;
         }
-        return matchesPatterns(text);
+        return matchesPatterns(text, rules);
     }
 
     public static ArrayList<MessageObject> filterMessages(ArrayList<MessageObject> list, long dialogId, boolean isBroadcast, int account) {
         if (list == null || list.isEmpty() || !IrisSettings.filtersEnabled()) {
             return list;
         }
+        final ShadowIds shadow = shadowIds();
+        final boolean hideFromBlocked = IrisSettings.hideFromBlocked();
+        final boolean patternsEnabled = IrisSettings.filtersEnabledInChats() || isBroadcast;
+        final Rule[] rules = patternsEnabled ? rules() : null;
         ArrayList<MessageObject> result = null;
         for (int i = 0; i < list.size(); i++) {
             final MessageObject item = list.get(i);
-            final boolean drop = item != null && isFiltered(item, dialogId, isBroadcast, account);
+            final boolean drop = item != null && item.messageOwner != null
+                    && isFiltered(item, dialogId, account, shadow, hideFromBlocked, patternsEnabled, rules);
             if (drop && result == null) {
                 result = new ArrayList<>(list.size());
                 for (int j = 0; j < i; j++) {
