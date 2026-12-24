@@ -54,6 +54,12 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
   定时发送（文字约 12 秒后，带媒体按大小加时，同桌面端 `getScheduleTime`），发送请求带 `schedule_date`
 - Story ghost mode alert：未开 Ghost mode 且还在发故事已读回执时，`StoryViewer.open` 先弹窗询问；
   选 Yes 临时开启 Ghost mode（看完关闭故事后由 `StoryViewer.close` 复原），选 No 直接打开
+- Save in bot dialogs：`saveDeletedMessages` 打开且本项关闭时，`updateDeleteMessages` 里属于机器人私聊的
+  消息照常删除；打开本项才和普通聊天一样保留（对应桌面端 `isMessageSavable` 的 `saveForBots` 判断）
+- Disable ads（默认开）：`MessagesController.getSponsoredMessages` 直接返回 null，不再请求和展示
+  频道 / 机器人会话里的赞助消息
+- Local Telegram Premium：`UserConfig.isPremium()` 在本地返回 true，界面按 Premium 状态工作
+  （服务器端限额与权限仍以真实订阅为准）
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

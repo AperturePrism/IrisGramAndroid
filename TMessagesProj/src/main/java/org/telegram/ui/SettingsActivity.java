@@ -856,6 +856,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(40, 0, 0, 0, irisContext.getString(R.string.IrisReadOnInteract), null, IrisSettings.markReadAfterAction() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(41, 0, 0, 0, irisContext.getString(R.string.IrisUseScheduledMessages), null, IrisSettings.useScheduledMessages() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(42, 0, 0, 0, irisContext.getString(R.string.IrisSuggestGhostModeBeforeViewingStory), null, IrisSettings.suggestGhostModeBeforeViewingStory() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(43, 0, 0, 0, irisContext.getString(R.string.IrisSaveInBotDialogs), null, IrisSettings.saveForBots() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(44, 0, 0, 0, irisContext.getString(R.string.IrisDisableAds), null, IrisSettings.disableAds() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(45, 0, 0, 0, irisContext.getString(R.string.IrisLocalPremium), null, IrisSettings.localPremium() ? irisOn : irisOff));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1055,6 +1058,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 42:
                 IrisSettings.setSuggestGhostModeBeforeViewingStory(!IrisSettings.suggestGhostModeBeforeViewingStory());
+                listView.adapter.update(true);
+                break;
+            case 43:
+                IrisSettings.setSaveForBots(!IrisSettings.saveForBots());
+                listView.adapter.update(true);
+                break;
+            case 44:
+                IrisSettings.setDisableAds(!IrisSettings.disableAds());
+                listView.adapter.update(true);
+                break;
+            case 45:
+                IrisSettings.setLocalPremium(!IrisSettings.localPremium());
                 listView.adapter.update(true);
                 break;
         }

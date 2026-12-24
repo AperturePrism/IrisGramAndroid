@@ -17107,6 +17107,34 @@ public class MessagesController extends BaseController implements NotificationCe
                         deletedMessages.put(0, arrayList);
                     }
                     arrayList.addAll(update.messages);
+                } else if (!IrisSettings.saveForBots()) {
+                    for (int irisA = 0, irisSize = update.messages.size(); irisA < irisSize; irisA++) {
+                        Integer irisId = update.messages.get(irisA);
+                        if (irisId == null) {
+                            continue;
+                        }
+                        MessageObject irisObj = dialogMessagesByIds.get(irisId);
+                        if (irisObj == null) {
+                            continue;
+                        }
+                        long irisDialogId = irisObj.getDialogId();
+                        if (irisDialogId <= 0) {
+                            continue;
+                        }
+                        TLRPC.User irisUser = getUser(irisDialogId);
+                        if (irisUser == null || !irisUser.bot) {
+                            continue;
+                        }
+                        if (deletedMessages == null) {
+                            deletedMessages = new LongSparseArray<>();
+                        }
+                        ArrayList<Integer> irisList = deletedMessages.get(0);
+                        if (irisList == null) {
+                            irisList = new ArrayList<>();
+                            deletedMessages.put(0, irisList);
+                        }
+                        irisList.add(irisId);
+                    }
                 }
             } else if (baseUpdate instanceof TL_update.TL_updateDeleteQuickReplyMessages) {
                 TL_update.TL_updateDeleteQuickReplyMessages update = (TL_update.TL_updateDeleteQuickReplyMessages) baseUpdate;
@@ -19966,6 +19994,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public SponsoredMessagesInfo getSponsoredMessages(long dialogId) {
+        if (IrisSettings.disableAds()) {
+            return null;
+        }
         SponsoredMessagesInfo info = sponsoredMessages.get(dialogId);
         if (info != null && (info.loading || Math.abs(SystemClock.elapsedRealtime() - info.loadTime) <= 5 * 60 * 1000)) {
             return info;

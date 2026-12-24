@@ -21,11 +21,14 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Read on Interact | Read on interact | 未发已读回执时，发送消息或点表情回应会通过 `MessagesController.irisMarkReadAfterAction` 补发一次已读 RPC |
 | Schedule Messages | Schedule messages | Ghost mode 下把普通发送改成定时发送（约 12 秒后发出，媒体按大小延长，同桌面端 `getScheduleTime`） |
 | Story Ghost Mode Alert | Story ghost mode alert | 打开故事前弹窗询问是否临时开启 Ghost mode，看完关闭故事后复原 |
+| Save in Bot Dialogs | Save in bot dialogs | `saveDeletedMessages` 打开时，`updateDeleteMessages` 中机器人私聊的消息只有本项也打开才保留，否则照常删除 |
+| Disable Ads | Disable ads | `MessagesController.getSponsoredMessages` 直接返回 null，不请求也不显示赞助消息 |
+| Local Telegram Premium | Local Telegram Premium | `UserConfig.isPremium()` 本地返回 true（无服务器端权益） |
 
 ## 计划中（待移植）
 
-- Spy：Message History（编辑历史）、Save for Bots
-- 其它：Local Premium、Disable Ads、Disable Stories、Disable Custom Backgrounds、
+- Spy：Message History（编辑历史）
+- 其它：Disable Stories、Disable Custom Backgrounds、
   Hide Premium Statuses、Filters、Streamer Mode、Message Shot、Show Peer ID 等
 
 ## 暂不适用（桌面端专属）

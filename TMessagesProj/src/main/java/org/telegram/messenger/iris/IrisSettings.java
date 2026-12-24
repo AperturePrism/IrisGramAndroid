@@ -19,6 +19,9 @@ public final class IrisSettings {
     private static final String MARK_READ_AFTER_ACTION = "markReadAfterAction";
     private static final String USE_SCHEDULED_MESSAGES = "useScheduledMessages";
     private static final String SUGGEST_GHOST_MODE_BEFORE_VIEWING_STORY = "suggestGhostModeBeforeViewingStory";
+    private static final String SAVE_FOR_BOTS = "saveForBots";
+    private static final String DISABLE_ADS = "disableAds";
+    private static final String LOCAL_PREMIUM = "localPremium";
 
     private IrisSettings() {
     }
@@ -117,6 +120,30 @@ public final class IrisSettings {
 
     public static void setSuggestGhostModeBeforeViewingStory(boolean value) {
         prefs().edit().putBoolean(SUGGEST_GHOST_MODE_BEFORE_VIEWING_STORY, value).apply();
+    }
+
+    public static boolean saveForBots() {
+        return prefs().getBoolean(SAVE_FOR_BOTS, false);
+    }
+
+    public static void setSaveForBots(boolean value) {
+        prefs().edit().putBoolean(SAVE_FOR_BOTS, value).apply();
+    }
+
+    public static boolean disableAds() {
+        return prefs().getBoolean(DISABLE_ADS, true);
+    }
+
+    public static void setDisableAds(boolean value) {
+        prefs().edit().putBoolean(DISABLE_ADS, value).apply();
+    }
+
+    public static boolean localPremium() {
+        return prefs().getBoolean(LOCAL_PREMIUM, false);
+    }
+
+    public static void setLocalPremium(boolean value) {
+        prefs().edit().putBoolean(LOCAL_PREMIUM, value).apply();
     }
 
     public static int sendWithoutSound() {

@@ -18,6 +18,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.SerializedData;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
+import org.telegram.messenger.iris.IrisSettings;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -577,7 +578,7 @@ public class UserConfig extends BaseController {
         if (user == null) {
             return false;
         }
-        return user.premium;
+        return user.premium || IrisSettings.localPremium();
     }
 
     public Long getEmojiStatus() {
