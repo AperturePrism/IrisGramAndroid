@@ -47,6 +47,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
@@ -99,6 +100,9 @@ public class StoriesUtilities {
     public static void drawAvatarWithStory(long dialogId, Canvas canvas, ImageReceiver avatarImage, AvatarStoryParams params) {
         StoriesController storiesController = MessagesController.getInstance(UserConfig.selectedAccount).getStoriesController();
         boolean hasStories = storiesController.hasStories(dialogId);
+        if (IrisSettings.disableStories()) {
+            hasStories = false;
+        }
         drawAvatarWithStory(dialogId, canvas, avatarImage, UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId() != dialogId && hasStories, params);
     }
 
@@ -121,6 +125,9 @@ public class StoriesUtilities {
 
     public static void drawAvatarWithStory(long dialogId, Canvas canvas, ImageReceiver avatarImage, boolean hasStories, AvatarStoryParams params) {
         StoriesController storiesController = MessagesController.getInstance(UserConfig.selectedAccount).getStoriesController();
+        if (IrisSettings.disableStories()) {
+            hasStories = false;
+        }
         boolean animated = params.animate;
         if (params.dialogId != dialogId) {
             params.dialogId = dialogId;
@@ -557,7 +564,7 @@ public class StoriesUtilities {
     }
 
     public static int getPredictiveUnreadState(StoriesController storiesController, long dialogId) {
-        if (dialogId == 0) {
+        if (dialogId == 0 || IrisSettings.disableStories()) {
             return STATE_EMPTY;
         }
         if (dialogId > 0) {

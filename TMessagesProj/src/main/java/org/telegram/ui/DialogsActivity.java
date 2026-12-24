@@ -131,6 +131,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.messenger.XiaomiUtilities;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.utils.FBool;
@@ -12684,6 +12685,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         } else {
             newVisibility = !onlySelfStories && getStoriesController().hasStories();
             onlySelfStories = getStoriesController().hasOnlySelfStories();
+        }
+        if (IrisSettings.disableStories()) {
+            onlySelfStories = false;
+            newVisibility = false;
         }
 
         hasOnlySlefStories = onlySelfStories;

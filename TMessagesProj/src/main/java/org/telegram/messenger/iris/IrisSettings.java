@@ -26,6 +26,8 @@ public final class IrisSettings {
     private static final String HIDE_PREMIUM_STATUSES = "hidePremiumStatuses";
     private static final String SHOW_PEER_ID = "showPeerId";
     private static final String SAVE_MESSAGES_HISTORY = "saveMessagesHistory";
+    private static final String STREAMER_MODE = "streamerMode";
+    private static final String DISABLE_STORIES = "disableStories";
 
     private IrisSettings() {
     }
@@ -180,6 +182,22 @@ public final class IrisSettings {
 
     public static void setSaveMessagesHistory(boolean value) {
         prefs().edit().putBoolean(SAVE_MESSAGES_HISTORY, value).apply();
+    }
+
+    public static boolean streamerMode() {
+        return prefs().getBoolean(STREAMER_MODE, false);
+    }
+
+    public static void setStreamerMode(boolean value) {
+        prefs().edit().putBoolean(STREAMER_MODE, value).apply();
+    }
+
+    public static boolean disableStories() {
+        return prefs().getBoolean(DISABLE_STORIES, false);
+    }
+
+    public static void setDisableStories(boolean value) {
+        prefs().edit().putBoolean(DISABLE_STORIES, value).apply();
     }
 
     public static int sendWithoutSound() {

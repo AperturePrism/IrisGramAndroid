@@ -34,4 +34,6 @@
     <string name="IrisShowPeerIdBot">Bot API</string>
     <string name="IrisSaveEditsHistory">Save edits history</string>
     <string name="IrisEditHistory">Edit history</string>
+    <string name="IrisStreamerMode">Streamer mode</string>
+    <string name="IrisDisableStories">Disable stories</string>
 </resources>

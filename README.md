@@ -22,6 +22,7 @@ AyuGram-style features are being ported (see [docs/FEATURES.md](docs/FEATURES.md
   local Telegram Premium
 - Disable open link warning, message time with seconds, hide premium statuses
 - Disable custom backgrounds, show peer ID in profiles
+- Disable stories (list bar and avatar rings), streamer mode (screen-capture protection)
 
 The settings live under **Settings → IrisGram** and are stored in
 `SharedPreferences("iris_settings")`.

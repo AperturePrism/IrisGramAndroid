@@ -67,6 +67,10 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
 - Save edits history（默认开）：`MessagesController` 在编辑消息替换缓存对象前，把旧文本存进
   `SharedPreferences("iris_edit_history")`（`IrisEditHistory`，每条消息最多 30 条）；聊天消息菜单里
   有记录时出现 Edit history，弹窗按时间倒序列出旧版本
+- Streamer mode：`LaunchActivity` 的 `FlagSecureReason` 条件加上 `IrisSettings.streamerMode()`，
+  开启后主窗口加 `FLAG_SECURE`（录屏/截图变黑，类似桌面端隐藏窗口），`onResume` 时刷新
+- Disable stories：`DialogsActivity.updateStoriesVisibility` 强制隐藏聊天列表 Stories 栏，
+  `StoriesUtilities`（`drawAvatarWithStory` / `getPredictiveUnreadState`）不再画头像故事环
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 
