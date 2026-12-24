@@ -71,6 +71,12 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
   开启后主窗口加 `FLAG_SECURE`（录屏/截图变黑，类似桌面端隐藏窗口），`onResume` 时刷新
 - Disable stories：`DialogsActivity.updateStoriesVisibility` 强制隐藏聊天列表 Stories 栏，
   `StoriesUtilities`（`drawAvatarWithStory` / `getPredictiveUnreadState`）不再画头像故事环
+- Filters：`IrisFilters` 按桌面端 `filters_controller` 语义实现共享正则规则（每行一条，
+  行首 `-` 取反、`(?i)` 忽略大小写）、屏蔽用户与 shadow-ban ID 列表，含转发来源与 via bot 判断；
+  在 `ChatActivity` 历史加载（`didReceivedNotification_messagesDidLoad`）与新消息
+  （`processNewMessages`）时过滤，仅普通聊天 / 收藏夹模式，发送者自己的消息不隐藏
+- Message shot：`IrisMessageShot` 把选中消息渲染成 PNG（发送者、时间、文本/说明、表情回应）
+  写入 `files/cache/shots/` 并经 `FileProvider` 分享；消息菜单项由 `IrisSettings.showMessageShot()` 控制
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

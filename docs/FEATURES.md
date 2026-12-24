@@ -30,10 +30,8 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Save Edits History | Save edits history | 编辑消息时把旧文本存进 `IrisEditHistory`，消息菜单多出 Edit history 弹窗查看 |
 | Streamer Mode | Streamer mode | 主窗口加 `FLAG_SECURE`（防截图/录屏，经 `FlagSecureReason`） |
 | Disable Stories | Disable stories | 隐藏聊天列表 Stories 栏与头像故事环（`DialogsActivity` / `StoriesUtilities`）；资料页等其它 Stories 入口暂未隐藏 |
-
-## 计划中（待移植）
-
-- 其它：Filters、Message Shot 等
+| Filters | Enable filters / Enable filters in chats / Hide messages from blocked users / Filter patterns / Shadow-banned IDs | `IrisFilters`：屏蔽用户消息、shadow-ban ID（含转发来源与 via bot）与共享正则（每行一条，`-` 取反，`(?i)` 忽略大小写）；在聊天加载与新消息时隐藏，开关改动需重进聊天生效；暂不支持按会话单独规则 / 排除、导入导出 |
+| Message Shot | Message shot | 消息菜单把选中消息渲染成图片（发送者、时间、文本、表情回应）并分享；不是气泡截图，也不含媒体与原回复布局 |
 
 ## 暂不适用（桌面端专属）
 

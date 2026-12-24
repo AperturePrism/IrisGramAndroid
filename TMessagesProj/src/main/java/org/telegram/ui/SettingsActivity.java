@@ -36,6 +36,7 @@ import android.media.MediaCodecInfo;
 import android.media.MediaCodecList;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -81,6 +82,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.SharedPrefsHelper;
+import org.telegram.messenger.iris.IrisFilters;
 import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.ui.Cells.TextCell;
@@ -869,6 +871,16 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(49, 0, 0, 0, irisContext.getString(R.string.IrisSaveEditsHistory), null, IrisSettings.saveMessagesHistory() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(50, 0, 0, 0, irisContext.getString(R.string.IrisStreamerMode), null, IrisSettings.streamerMode() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(51, 0, 0, 0, irisContext.getString(R.string.IrisDisableStories), null, IrisSettings.disableStories() ? irisOn : irisOff));
+        final int irisPatternCount = IrisFilters.getPatternCount();
+        final String irisPatternsText = irisPatternCount == 0 ? null : String.valueOf(irisPatternCount);
+        final int irisShadowCount = IrisFilters.getShadowBanCount();
+        final String irisShadowText = irisShadowCount == 0 ? null : String.valueOf(irisShadowCount);
+        items.add(SettingCell.Factory.of(52, 0, 0, 0, irisContext.getString(R.string.IrisFiltersEnable), null, IrisSettings.filtersEnabled() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(53, 0, 0, 0, irisContext.getString(R.string.IrisFiltersInChats), null, IrisSettings.filtersEnabledInChats() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(54, 0, 0, 0, irisContext.getString(R.string.IrisFiltersHideFromBlocked), null, IrisSettings.hideFromBlocked() ? irisOn : irisOff));
+        items.add(SettingCell.Factory.of(55, 0, 0, 0, irisContext.getString(R.string.IrisFiltersPatterns), null, irisPatternsText));
+        items.add(SettingCell.Factory.of(56, 0, 0, 0, irisContext.getString(R.string.IrisFiltersShadowBan), null, irisShadowText));
+        items.add(SettingCell.Factory.of(57, 0, 0, 0, irisContext.getString(R.string.IrisMessageShot), null, IrisSettings.showMessageShot() ? irisOn : irisOff));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1106,7 +1118,59 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 IrisSettings.setDisableStories(!IrisSettings.disableStories());
                 listView.adapter.update(true);
                 break;
+            case 52:
+                IrisSettings.setFiltersEnabled(!IrisSettings.filtersEnabled());
+                listView.adapter.update(true);
+                break;
+            case 53:
+                IrisSettings.setFiltersEnabledInChats(!IrisSettings.filtersEnabledInChats());
+                listView.adapter.update(true);
+                break;
+            case 54:
+                IrisSettings.setHideFromBlocked(!IrisSettings.hideFromBlocked());
+                listView.adapter.update(true);
+                break;
+            case 55:
+                showIrisTextInput(LocaleController.getString(R.string.IrisFiltersPatterns), IrisSettings.filterPatterns(), 6, IrisSettings::setFilterPatterns);
+                break;
+            case 56:
+                showIrisTextInput(LocaleController.getString(R.string.IrisFiltersShadowBan), IrisSettings.shadowBanIds(), 3, IrisSettings::setShadowBanIds);
+                break;
+            case 57:
+                IrisSettings.setShowMessageShot(!IrisSettings.showMessageShot());
+                listView.adapter.update(true);
+                break;
         }
+    }
+
+    private interface IrisTextSaver {
+        void save(String text);
+    }
+
+    private void showIrisTextInput(String title, String initial, int minLines, IrisTextSaver saver) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        final EditText edit = new EditText(getParentActivity());
+        edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        edit.setSingleLine(false);
+        edit.setMinLines(minLines);
+        edit.setMaxLines(10);
+        edit.setGravity(Gravity.TOP | Gravity.START);
+        edit.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        edit.setTextColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+        edit.setBackground(Theme.createEditTextDrawable(getParentActivity(), true));
+        edit.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(12), AndroidUtilities.dp(10));
+        edit.setText(initial != null ? initial : "");
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(title);
+        builder.setView(edit);
+        builder.setPositiveButton(getString(R.string.Done), (dialog, which) -> {
+            saver.save(edit.getText().toString());
+            listView.adapter.update(true);
+        });
+        builder.setNegativeButton(getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     private boolean onLongClick(UItem item, View view, int position, float x, float y) {

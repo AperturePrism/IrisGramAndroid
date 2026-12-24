@@ -199,6 +199,9 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.iris.IrisEditHistory;
+import org.telegram.messenger.iris.IrisFilters;
+import org.telegram.messenger.iris.IrisMessageShot;
+import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraView;
@@ -1304,6 +1307,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
     public final static int OPTION_EDIT_HISTORY = 120;
+    public final static int OPTION_MESSAGE_SHOT = 121;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -22327,6 +22331,10 @@ public class ChatActivity extends BaseFragment implements
         if (!chatWasReset && (load_type == 2 || load_type == 1) && messArr.isEmpty() && !isCache) {
             forwardEndReached[0] = true;
         }
+        if (chatMode == MODE_DEFAULT || chatMode == MODE_SAVED) {
+            messArr = IrisFilters.filterMessages(messArr, dialog_id, ChatObject.isChannelAndNotMegaGroup(currentChat), currentAccount);
+        }
+        final int irisLoadedSize = messArr.size();
         LongSparseArray<MessageObject.GroupedMessages> newGroups = null;
         LongSparseArray<MessageObject.GroupedMessages> changedGroups = null;
         MediaController mediaController = MediaController.getInstance();
@@ -22738,7 +22746,7 @@ public class ChatActivity extends BaseFragment implements
 
         final boolean waitForMoreMessages = isCache && load_type != 1 && messages.isEmpty() && !endReached[0] && mergeDialogId == 0 && currentEncryptedChat == null && !chatAdapter.isFiltered;
         if (load_type == 1) {
-            if (!chatWasReset && messArr.size() != count && (!isCache || currentEncryptedChat != null || forwardEndReached[loadIndex])) {
+            if (!chatWasReset && irisLoadedSize != count && (!isCache || currentEncryptedChat != null || forwardEndReached[loadIndex])) {
                 forwardEndReached[loadIndex] = true;
                 if (loadIndex != 1) {
                     first_unread_id = 0;
@@ -22779,7 +22787,7 @@ public class ChatActivity extends BaseFragment implements
             }
             loadingForward = false;
         } else {
-            if (messArr.size() < count && load_type != 3 && load_type != 4) {
+            if (irisLoadedSize < count && load_type != 3 && load_type != 4) {
                 if (isCache) {
                     if (currentEncryptedChat != null || loadIndex == 1 && mergeDialogId != 0 && isEnd) {
                         endReached[loadIndex] = true;
@@ -22787,7 +22795,7 @@ public class ChatActivity extends BaseFragment implements
                     if (load_type != 2) {
                         cacheEndReached[loadIndex] = true;
                     }
-                } else if (load_type != 2 || messArr.size() == 0 && messages.isEmpty()) {
+                } else if (load_type != 2 || irisLoadedSize == 0 && messages.isEmpty()) {
                     endReached[loadIndex] = true;
                 }
             }
@@ -26709,7 +26717,10 @@ public class ChatActivity extends BaseFragment implements
     private void processNewMessages(ArrayList<MessageObject> arr) {
         processNewMessages(arr, true);
     }
-    private void processNewMessages(ArrayList<MessageObject> arr, final boolean animatedFromBottom) {
+    private void processNewMessages(ArrayList<MessageObject> arrParam, final boolean animatedFromBottom) {
+        final ArrayList<MessageObject> arr = (chatMode == MODE_DEFAULT || chatMode == MODE_SAVED)
+                ? IrisFilters.filterMessages(arrParam, dialog_id, ChatObject.isChannelAndNotMegaGroup(currentChat), currentAccount)
+                : arrParam;
         FileLog.d("processNewMessages " + arr.size() + " messages");
         layOutWidgetsForSideMenu(arr);
 
@@ -35069,6 +35080,13 @@ public class ChatActivity extends BaseFragment implements
                 irisBuilder.setMessage(irisHistory);
                 irisBuilder.setPositiveButton(LocaleController.getString(R.string.OK), null);
                 showDialog(irisBuilder.create());
+                break;
+            }
+            case OPTION_MESSAGE_SHOT: {
+                if (selectedObject == null || getParentActivity() == null) {
+                    break;
+                }
+                IrisMessageShot.share(getParentActivity(), currentAccount, selectedObject);
                 break;
             }
             case OPTION_COPY: {
@@ -47392,6 +47410,11 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_EDIT_HISTORY);
                     icons.add(R.drawable.msg_edit);
                 }
+                if (selectedObject != null && IrisSettings.showMessageShot()) {
+                    items.add(LocaleController.getString(R.string.IrisMessageShot));
+                    options.add(OPTION_MESSAGE_SHOT);
+                    icons.add(R.drawable.msg_share);
+                }
                 if (ChatObject.isMonoForum(currentChat) && selectedObject.getGroupId() == 0 && selectedObjectGroup == null && message != null && message.messageOwner != null && message.messageOwner.suggested_post == null && message.messageOwner.action == null) {
                     items.add(LocaleController.getString(R.string.EditOfferAdd));
                     options.add(OPTION_SUGGESTION_ADD_OFFER);
@@ -47761,6 +47784,11 @@ public class ChatActivity extends BaseFragment implements
                     items.add(LocaleController.getString(R.string.IrisEditHistory));
                     options.add(OPTION_EDIT_HISTORY);
                     icons.add(R.drawable.msg_edit);
+                }
+                if (selectedObject != null && IrisSettings.showMessageShot()) {
+                    items.add(LocaleController.getString(R.string.IrisMessageShot));
+                    options.add(OPTION_MESSAGE_SHOT);
+                    icons.add(R.drawable.msg_share);
                 }
                 if (ChatObject.isMonoForum(currentChat) && selectedObject.getGroupId() == 0 && selectedObjectGroup == null && message != null && message.messageOwner != null && message.messageOwner.suggested_post == null && message.messageOwner.action == null) {
                     items.add(LocaleController.getString(R.string.EditOfferAdd));

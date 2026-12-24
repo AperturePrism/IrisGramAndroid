@@ -28,6 +28,12 @@ public final class IrisSettings {
     private static final String SAVE_MESSAGES_HISTORY = "saveMessagesHistory";
     private static final String STREAMER_MODE = "streamerMode";
     private static final String DISABLE_STORIES = "disableStories";
+    private static final String FILTERS_ENABLED = "filtersEnabled";
+    private static final String FILTERS_ENABLED_IN_CHATS = "filtersEnabledInChats";
+    private static final String HIDE_FROM_BLOCKED = "hideFromBlocked";
+    private static final String FILTER_PATTERNS = "filterPatterns";
+    private static final String SHADOW_BAN_IDS = "shadowBanIds";
+    private static final String SHOW_MESSAGE_SHOT = "showMessageShot";
 
     private IrisSettings() {
     }
@@ -242,5 +248,53 @@ public final class IrisSettings {
             storyGhostModeTemporary = false;
             setGhostModeEnabled(false);
         }
+    }
+
+    public static boolean filtersEnabled() {
+        return prefs().getBoolean(FILTERS_ENABLED, false);
+    }
+
+    public static void setFiltersEnabled(boolean value) {
+        prefs().edit().putBoolean(FILTERS_ENABLED, value).apply();
+    }
+
+    public static boolean filtersEnabledInChats() {
+        return prefs().getBoolean(FILTERS_ENABLED_IN_CHATS, false);
+    }
+
+    public static void setFiltersEnabledInChats(boolean value) {
+        prefs().edit().putBoolean(FILTERS_ENABLED_IN_CHATS, value).apply();
+    }
+
+    public static boolean hideFromBlocked() {
+        return prefs().getBoolean(HIDE_FROM_BLOCKED, false);
+    }
+
+    public static void setHideFromBlocked(boolean value) {
+        prefs().edit().putBoolean(HIDE_FROM_BLOCKED, value).apply();
+    }
+
+    public static String filterPatterns() {
+        return prefs().getString(FILTER_PATTERNS, "");
+    }
+
+    public static void setFilterPatterns(String value) {
+        prefs().edit().putString(FILTER_PATTERNS, value != null ? value : "").apply();
+    }
+
+    public static String shadowBanIds() {
+        return prefs().getString(SHADOW_BAN_IDS, "");
+    }
+
+    public static void setShadowBanIds(String value) {
+        prefs().edit().putString(SHADOW_BAN_IDS, value != null ? value : "").apply();
+    }
+
+    public static boolean showMessageShot() {
+        return prefs().getBoolean(SHOW_MESSAGE_SHOT, true);
+    }
+
+    public static void setShowMessageShot(boolean value) {
+        prefs().edit().putBoolean(SHOW_MESSAGE_SHOT, value).apply();
     }
 }

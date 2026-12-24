@@ -36,4 +36,10 @@
     <string name="IrisEditHistory">Edit history</string>
     <string name="IrisStreamerMode">Streamer mode</string>
     <string name="IrisDisableStories">Disable stories</string>
+    <string name="IrisFiltersEnable">Enable filters</string>
+    <string name="IrisFiltersInChats">Enable filters in chats</string>
+    <string name="IrisFiltersHideFromBlocked">Hide messages from blocked users</string>
+    <string name="IrisFiltersPatterns">Filter patterns</string>
+    <string name="IrisFiltersShadowBan">Shadow-banned IDs</string>
+    <string name="IrisMessageShot">Message shot</string>
 </resources>
