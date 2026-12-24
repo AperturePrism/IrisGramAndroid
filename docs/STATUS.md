@@ -64,6 +64,9 @@ IrisGram Android 是官方 [Telegram Android](https://github.com/TelegramMesseng
 - Hide premium statuses：`DialogCell` 不再绘制聊天列表里的 Premium 星标 / emoji 状态
 - Show peer ID（Hidden / Telegram API / Bot API）：`ProfileActivity` 在简介下方追加 `ID: …`，
   Telegram API 用内部 id，Bot API 按 `-100…` / `-…` 规则格式化
+- Save edits history（默认开）：`MessagesController` 在编辑消息替换缓存对象前，把旧文本存进
+  `SharedPreferences("iris_edit_history")`（`IrisEditHistory`，每条消息最多 30 条）；聊天消息菜单里
+  有记录时出现 Edit history，弹窗按时间倒序列出旧版本
 
 版本号：IrisGram 自己的修订用第四段表示（如 `13.4.6.1`），`APP_VERSION_CODE` 随发布递增。
 

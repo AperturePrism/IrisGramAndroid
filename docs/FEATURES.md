@@ -27,10 +27,10 @@ Android 的设置入口在 **设置 → IrisGram** 分组，数据存于
 | Disable Custom Backgrounds | Disable custom backgrounds | `ChatThemeController.getDialogWallpaper` 返回 null，忽略会话自定义背景 |
 | Hide Premium Statuses | Hide premium statuses | `DialogCell` 不绘制聊天列表里的 Premium 星标 / emoji 状态 |
 | Show Peer ID | Show peer ID（Hidden / Telegram API / Bot API） | `ProfileActivity` 在简介下追加 `ID: …` |
+| Save Edits History | Save edits history | 编辑消息时把旧文本存进 `IrisEditHistory`，消息菜单多出 Edit history 弹窗查看 |
 
 ## 计划中（待移植）
 
-- Spy：Message History（编辑历史）
 - 其它：Disable Stories、Filters、Streamer Mode、Message Shot 等
 
 ## 暂不适用（桌面端专属）

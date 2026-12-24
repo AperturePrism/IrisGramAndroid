@@ -58,6 +58,7 @@ import org.telegram.SQLite.SQLiteDatabase;
 import org.telegram.SQLite.SQLiteException;
 import org.telegram.SQLite.SQLitePreparedStatement;
 import org.telegram.messenger.browser.Browser;
+import org.telegram.messenger.iris.IrisEditHistory;
 import org.telegram.messenger.iris.IrisSettings;
 import org.telegram.messenger.support.LongSparseIntArray;
 import org.telegram.messenger.support.LongSparseLongArray;
@@ -19304,6 +19305,14 @@ public class MessagesController extends BaseController implements NotificationCe
                             for (int a = 0, size2 = arrayList.size(); a < size2; a++) {
                                 MessageObject newMessage = arrayList.get(a);
                                 if (oldObject.getId() == newMessage.getId()) {
+                                    if (IrisSettings.saveMessagesHistory() && oldObject.getId() > 0 && !oldObject.isOut()
+                                            && oldObject.messageOwner != null && newMessage.messageOwner != null
+                                            && oldObject.messageOwner.action == null
+                                            && !TextUtils.isEmpty(oldObject.messageOwner.message)
+                                            && !TextUtils.equals(oldObject.messageOwner.message, newMessage.messageOwner.message)) {
+                                        IrisEditHistory.capture(dialogId, oldObject.getId(), oldObject.messageOwner.message,
+                                                newMessage.messageOwner.edit_date != 0 ? newMessage.messageOwner.edit_date : getConnectionsManager().getCurrentTime());
+                                    }
                                     oldObjects.set(i, newMessage);
                                     if (newMessage.messageOwner.peer_id != null && newMessage.messageOwner.peer_id.channel_id == 0) {
                                         dialogMessagesByIds.put(newMessage.getId(), newMessage);

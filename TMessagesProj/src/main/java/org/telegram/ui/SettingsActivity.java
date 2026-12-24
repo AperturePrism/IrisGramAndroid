@@ -866,6 +866,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(46, 0, 0, 0, irisContext.getString(R.string.IrisDisableCustomBackgrounds), null, IrisSettings.disableCustomBackgrounds() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(47, 0, 0, 0, irisContext.getString(R.string.IrisHidePremiumStatuses), null, IrisSettings.hidePremiumStatuses() ? irisOn : irisOff));
         items.add(SettingCell.Factory.of(48, 0, 0, 0, irisContext.getString(R.string.IrisShowPeerId), null, irisShowPeerIdText));
+        items.add(SettingCell.Factory.of(49, 0, 0, 0, irisContext.getString(R.string.IrisSaveEditsHistory), null, IrisSettings.saveMessagesHistory() ? irisOn : irisOff));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(getString(R.string.SettingsHelp)));
@@ -1089,6 +1090,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 48:
                 IrisSettings.setShowPeerId((IrisSettings.showPeerId() + 1) % 3);
+                listView.adapter.update(true);
+                break;
+            case 49:
+                IrisSettings.setSaveMessagesHistory(!IrisSettings.saveMessagesHistory());
                 listView.adapter.update(true);
                 break;
         }

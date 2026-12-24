@@ -32,4 +32,6 @@
     <string name="IrisShowPeerIdHidden">Hidden</string>
     <string name="IrisShowPeerIdTelegram">Telegram API</string>
     <string name="IrisShowPeerIdBot">Bot API</string>
+    <string name="IrisSaveEditsHistory">Save edits history</string>
+    <string name="IrisEditHistory">Edit history</string>
 </resources>

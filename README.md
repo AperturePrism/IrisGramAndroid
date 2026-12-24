@@ -18,7 +18,8 @@ AyuGram-style features are being ported (see [docs/FEATURES.md](docs/FEATURES.md
 - Ghost mode: no read receipts, story read receipts, online status or typing/upload
   progress; go offline automatically after online; read on interact; scheduled sends;
   story ghost mode alert; silent sends
-- Save deleted messages (bots optional), disable ads, local Telegram Premium
+- Save deleted messages (bots optional), save edits history, disable ads,
+  local Telegram Premium
 - Disable open link warning, message time with seconds, hide premium statuses
 - Disable custom backgrounds, show peer ID in profiles
 

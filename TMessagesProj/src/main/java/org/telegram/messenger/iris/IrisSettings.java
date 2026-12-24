@@ -25,6 +25,7 @@ public final class IrisSettings {
     private static final String DISABLE_CUSTOM_BACKGROUNDS = "disableCustomBackgrounds";
     private static final String HIDE_PREMIUM_STATUSES = "hidePremiumStatuses";
     private static final String SHOW_PEER_ID = "showPeerId";
+    private static final String SAVE_MESSAGES_HISTORY = "saveMessagesHistory";
 
     private IrisSettings() {
     }
@@ -171,6 +172,14 @@ public final class IrisSettings {
 
     public static void setShowPeerId(int value) {
         prefs().edit().putInt(SHOW_PEER_ID, value).apply();
+    }
+
+    public static boolean saveMessagesHistory() {
+        return prefs().getBoolean(SAVE_MESSAGES_HISTORY, true);
+    }
+
+    public static void setSaveMessagesHistory(boolean value) {
+        prefs().edit().putBoolean(SAVE_MESSAGES_HISTORY, value).apply();
     }
 
     public static int sendWithoutSound() {

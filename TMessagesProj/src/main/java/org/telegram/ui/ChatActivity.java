@@ -198,6 +198,7 @@ import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.iris.IrisEditHistory;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.camera.CameraView;
@@ -1302,6 +1303,7 @@ public class ChatActivity extends BaseFragment implements
     public final static int OPTION_SEND_MONEY = 117;
     public final static int OPTION_STOP_LIVE_LOCATION = 118;
     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+    public final static int OPTION_EDIT_HISTORY = 120;
 
     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
             NotificationCenter.messagesRead,
@@ -35054,6 +35056,21 @@ public class ChatActivity extends BaseFragment implements
                 presentFragment(fragment);
                 break;
             }
+            case OPTION_EDIT_HISTORY: {
+                if (selectedObject == null) {
+                    return;
+                }
+                final String irisHistory = IrisEditHistory.getFormatted(selectedObject.getDialogId(), selectedObject.getId());
+                if (irisHistory == null || getParentActivity() == null) {
+                    break;
+                }
+                AlertDialog.Builder irisBuilder = new AlertDialog.Builder(getParentActivity());
+                irisBuilder.setTitle(LocaleController.getString(R.string.IrisEditHistory));
+                irisBuilder.setMessage(irisHistory);
+                irisBuilder.setPositiveButton(LocaleController.getString(R.string.OK), null);
+                showDialog(irisBuilder.create());
+                break;
+            }
             case OPTION_COPY: {
                 final TL_iv.RichMessage copyRichMessage = selectedObject.messageOwner != null ? selectedObject.messageOwner.rich_message : null;
                 if (selectedObject.isDice()) {
@@ -47370,6 +47387,11 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_EDIT);
                     icons.add(R.drawable.msg_edit);
                 }
+                if (IrisEditHistory.hasHistory(selectedObject.getDialogId(), selectedObject.getId())) {
+                    items.add(LocaleController.getString(R.string.IrisEditHistory));
+                    options.add(OPTION_EDIT_HISTORY);
+                    icons.add(R.drawable.msg_edit);
+                }
                 if (ChatObject.isMonoForum(currentChat) && selectedObject.getGroupId() == 0 && selectedObjectGroup == null && message != null && message.messageOwner != null && message.messageOwner.suggested_post == null && message.messageOwner.action == null) {
                     items.add(LocaleController.getString(R.string.EditOfferAdd));
                     options.add(OPTION_SUGGESTION_ADD_OFFER);
@@ -47733,6 +47755,11 @@ public class ChatActivity extends BaseFragment implements
                 if (allowEdit || chatMode == MODE_WELCOME_MESSAGES) {
                     items.add(LocaleController.getString(R.string.Edit));
                     options.add(OPTION_EDIT);
+                    icons.add(R.drawable.msg_edit);
+                }
+                if (IrisEditHistory.hasHistory(selectedObject.getDialogId(), selectedObject.getId())) {
+                    items.add(LocaleController.getString(R.string.IrisEditHistory));
+                    options.add(OPTION_EDIT_HISTORY);
                     icons.add(R.drawable.msg_edit);
                 }
                 if (ChatObject.isMonoForum(currentChat) && selectedObject.getGroupId() == 0 && selectedObjectGroup == null && message != null && message.messageOwner != null && message.messageOwner.suggested_post == null && message.messageOwner.action == null) {
